@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14161d">
+<meta name="description" content="Classic checkers with a computer opponent, multi-jumps, kings and sound.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Checkers">
+<title>Checkers</title>
+<script>try{var s=JSON.parse(localStorage.getItem('ck-settings')||'{}'),a=s.appearance||'dark',d=a==='dark'||(a==='auto'&&!matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.mode=d?'dark':'light';}catch(e){document.documentElement.dataset.mode='dark';}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="app">
+
+  <!-- SPLASH -->
+  <section class="screen active" id="s-splash">
+    <div class="logo-wrap">
+      <div class="logo-pieces"><i class="lp b"></i><i class="lp r"><svg viewBox="0 0 24 24"><use href="#crown"/></svg></i></div>
+      <h1 class="logo">CHECKERS</h1>
+      <div class="tag">Classic Draughts</div>
+    </div>
+    <div class="loader"><span></span></div>
+    <div class="tap" id="tapHint">Loading…</div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section class="screen" id="s-menu">
+    <div class="top-icons">
+      <button class="icon-btn" id="mInstall" hidden data-ic="download" aria-label="Install app"></button>
+      <button class="icon-btn" id="mFs" data-ic="maximize" aria-label="Fullscreen"></button>
+      <button class="icon-btn" id="mSnd" aria-label="Sound"></button>
+    </div>
+    <div class="logo-wrap small">
+      <div class="logo-pieces"><i class="lp b"></i><i class="lp r"><svg viewBox="0 0 24 24"><use href="#crown"/></svg></i></div>
+      <h1 class="logo">CHECKERS</h1>
+      <div class="tag">Classic Draughts</div>
+    </div>
+    <nav class="menu">
+      <button class="mbtn cont" id="mCont" hidden data-ic="play"><span>Continue<small id="mContSub"></small></span></button>
+      <button class="mbtn primary" data-go="setup" data-ic="play"><span>Play</span></button>
+      <button class="mbtn" data-go="howto" data-ic="book"><span>How to Play</span></button>
+      <button class="mbtn" data-go="stats" data-ic="chart"><span>Statistics</span></button>
+      <button class="mbtn" data-go="settings" data-ic="gear"><span>Settings</span></button>
+      <button class="mbtn" data-go="about" data-ic="info"><span>About</span></button>
+    </nav>
+  </section>
+
+  <!-- NEW GAME SETUP -->
+  <section class="screen" id="s-setup">
+    <header class="bar"><button class="icon-btn back" data-ic="back" aria-label="Back"></button><h2>New Game</h2><span class="sp"></span></header>
+    <div class="page">
+      <div class="grp"><h3>Opponent</h3>
+        <div class="opts two" data-k="mode">
+          <button class="opt" data-v="ai"><svg viewBox="0 0 24 24" class="ic big"><use href="#i-cpu"/></svg><b>Computer</b><small>Play solo</small></button>
+          <button class="opt" data-v="2p"><svg viewBox="0 0 24 24" class="ic big"><use href="#i-users"/></svg><b>Two Players</b><small>Same device</small></button>
+        </div>
+      </div>
+      <div class="grp only-ai"><h3>Difficulty</h3>
+        <div class="opts three" data-k="level">
+          <button class="opt" data-v="easy"><b>Easy</b><small>Relaxed</small></button>
+          <button class="opt" data-v="medium"><b>Medium</b><small>Balanced</small></button>
+          <button class="opt" data-v="hard"><b>Hard</b><small>Thinks deep</small></button>
+        </div>
+      </div>
+      <div class="grp only-ai"><h3>You play</h3>
+        <div class="opts two" data-k="side">
+          <button class="opt" data-v="1"><i class="chip r"></i><b>Red</b><small>Moves first</small></button>
+          <button class="opt" data-v="-1"><i class="chip b"></i><b>Black</b><small>Moves second</small></button>
+        </div>
+      </div>
+      <button class="mbtn primary start" id="startBtn" data-ic="play"><span>Start Game</span></button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="s-game">
+    <header class="g-top">
+      <button class="icon-btn" id="gPause" data-ic="pause" aria-label="Pause"></button>
+      <div class="g-title" id="gTitle"></div>
+      <button class="icon-btn" id="gSnd" aria-label="Sound"></button>
+    </header>
+    <div class="pcard" id="cardTop"><div class="av"></div><div class="nm"></div><div class="think"><i></i><i></i><i></i></div><div class="cnt"></div></div>
+    <div id="wrap"><div id="board"><div id="sqs"></div><div id="pieces"></div></div></div>
+    <div class="pcard" id="cardBot"><div class="av"></div><div class="nm"></div><div class="think"><i></i><i></i><i></i></div><div class="cnt"></div></div>
+    <div id="status"></div>
+    <div class="gbar">
+      <button class="btn" id="bUndo" data-ic="undo">Undo</button>
+      <button class="btn" id="bHint" data-ic="bolt">Hint</button>
+      <button class="btn" id="bRestart" data-ic="refresh">Restart</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="s-settings">
+    <header class="bar"><button class="icon-btn back" data-ic="back" aria-label="Back"></button><h2>Settings</h2><span class="sp"></span></header>
+    <div class="page">
+      <div class="grp"><h3>Audio</h3>
+        <div class="row"><span>Sound effects</span><button class="sw" data-k="sfx" role="switch"></button></div>
+        <div class="row sl"><span>Effects volume</span><input type="range" min="0" max="100" data-k="sfxVol"></div>
+        <div class="row"><span>Music</span><button class="sw" data-k="music" role="switch"></button></div>
+        <div class="row sl"><span>Music volume</span><input type="range" min="0" max="100" data-k="musicVol"></div>
+      </div>
+      <div class="grp"><h3>Gameplay</h3>
+        <div class="row"><span>Move hints<small>Show legal moves and forced captures</small></span><button class="sw" data-k="hints" role="switch"></button></div>
+        <div class="row"><span>Vibration<small>Haptic feedback on phones</small></span><button class="sw" data-k="vibe" role="switch"></button></div>
+      </div>
+      <div class="grp"><h3>Appearance</h3>
+        <div class="seg" id="appearance">
+          <button data-v="light">Light</button>
+          <button data-v="dark">Dark</button>
+          <button data-v="auto">System</button>
+        </div>
+      </div>
+      <div class="grp"><h3>Board theme</h3>
+        <div class="themes">
+          <button class="theme" data-v="walnut"><i style="--a:#f0d9b5;--b:#8b5a3c"></i><span>Walnut</span></button>
+          <button class="theme" data-v="emerald"><i style="--a:#e8efe0;--b:#3f8a64"></i><span>Emerald</span></button>
+          <button class="theme" data-v="slate"><i style="--a:#c9d1e3;--b:#56648a"></i><span>Slate</span></button>
+        </div>
+      </div>
+      <div class="grp"><h3>More</h3>
+        <button class="wide" id="stFs">Toggle fullscreen</button>
+        <button class="wide danger" id="stReset">Reset statistics</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section class="screen" id="s-howto">
+    <header class="bar"><button class="icon-btn back" data-ic="back" aria-label="Back"></button><h2>How to Play</h2><span class="sp"></span></header>
+    <div class="page how">
+      <div class="slide" id="slide"></div>
+      <div class="dots" id="dots"></div>
+      <div class="how-nav"><button class="btn" id="hPrev" data-ic="back">Back</button><button class="btn pri" id="hNext">Next</button></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="screen" id="s-stats">
+    <header class="bar"><button class="icon-btn back" data-ic="back" aria-label="Back"></button><h2>Statistics</h2><span class="sp"></span></header>
+    <div class="page" id="statsBody"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="screen" id="s-about">
+    <header class="bar"><button class="icon-btn back" data-ic="back" aria-label="Back"></button><h2>About</h2><span class="sp"></span></header>
+    <div class="page about">
+      <div class="logo-wrap small"><div class="logo-pieces"><i class="lp b"></i><i class="lp r"><svg viewBox="0 0 24 24"><use href="#crown"/></svg></i></div><h1 class="logo">CHECKERS</h1><div class="tag">Version 1.0</div></div>
+      <div class="grp">
+        <p>A classic game of checkers (English draughts) made for WebOS. Forced captures, multi-jumps, kings, a computer opponent with three levels, and sound.</p>
+        <div class="row"><span>Developer<small>Tasmon Islam</small></span></div>
+        <div class="row"><span>Contact<small><a href="mailto:tasmon@outlook.com">tasmon@outlook.com</a></small></span></div>
+        <div class="row"><span>Made for<small>WebOS</small></span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- DIALOG -->
+<div class="dlg-ov" id="dlg"><div class="dlg"><h2 id="dTitle"></h2><p id="dText"></p><div class="dbtns" id="dBtns"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#e8a31c"/></linearGradient>
+    <symbol id="crown" viewBox="0 0 24 24"><path d="M2.5 19.5 4 7l5 5 3-7 3 7 5-5 1.5 12.5z" fill="url(#gg)" stroke="#7a4d08" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  </defs>
+</svg>
+
+<script src="js/storage.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
